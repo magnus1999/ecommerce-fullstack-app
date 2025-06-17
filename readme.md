@@ -29,4 +29,14 @@ If you are unsure of any instructions for the course assignment, contact out to 
 ---
 
 ## References
+https://www.youtube.com/playlist?list=PLzb46hGUzitBp584kLyn6l3i6yC-rXlmN
+
+https://stackoverflow.com/questions/69669899/node-ecommerce-cart-nan-issue
+
+https://stackoverflow.com/questions/73618567/updating-product-quantity-in-stock-after-ordering-in-order-collection-mongodb-an
+
+https://www.outsystems.com/forums/discussion/75016/how-to-update-product-price-without-changing-a-order-total-help/
+
+https://stackoverflow.com/questions/71518665/login-with-username-or-email-using-node-and-react
+
 
