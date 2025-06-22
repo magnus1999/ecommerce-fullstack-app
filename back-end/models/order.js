@@ -8,6 +8,25 @@ module.exports = (sequelize, Sequelize) => {
                 key: 'id'
             }
         },
+        //Copying name, email and address fields are against 3nf 
+        //but since I want to be able to soft delete and anonymize users
+        //I will copy the user data so that the user information is not lost
+        FirstName: {
+            type: Sequelize.DataTypes.STRING,
+            allowNull: false
+        },
+        LastName: {
+            type: Sequelize.DataTypes.STRING,
+            allowNull: false
+        },
+        Email: {
+            type: Sequelize.DataTypes.STRING,
+            allowNull: false
+        },
+        Address: {
+            type: Sequelize.DataTypes.STRING,
+            allowNull: false
+        },
         OrderNumber: {
             type: Sequelize.DataTypes.STRING,
             allowNull: false,

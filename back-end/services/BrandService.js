@@ -40,6 +40,15 @@ class BrandService {
             IsDeleted: true
         });
     }
+
+    async restore(id) {
+        const brand = await this.Brand.findOne({ where: { id, IsDeleted: true } });
+        if (!brand) return null;
+
+        return brand.update({
+            IsDeleted: false
+        });
+    }
 }
 
 module.exports = BrandService;

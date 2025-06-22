@@ -21,7 +21,8 @@ class UserService {
           Address: address,
           PhoneNumber: phone,
           RoleId: roleId,
-          MembershipId: 1
+          MembershipId: 1,
+          isDeleted: false
         }, { transaction: t });
 
         await this.cartService.createCart(user.id, t);
@@ -37,7 +38,7 @@ class UserService {
 
    async getOneByEmail(email) {
       return await this.User.findOne({
-          where: { Email: email },
+          where: { Email: email, IsDeleted: false },
           attributes: {
           exclude: ['EncryptedPassword', 'Salt', 'RoleId', 'MembershipId']
       },
@@ -58,7 +59,7 @@ class UserService {
 
     async getOneByUsername(username) {
         return await this.User.findOne({
-            where: { Username: username },
+            where: { Username: username, IsDeleted: false },
             attributes: {
               exclude: ['EncryptedPassword', 'Salt', 'RoleId', 'MembershipId']
             },
@@ -77,19 +78,19 @@ class UserService {
         });
     }
 
-async getOneLogin(where) {
-  return await this.User.findOne({
-    where,
-    attributes: ['id', 'Username', 'Email', 'Salt', 'EncryptedPassword'],
-    include: [
-      {
-        model: this.db.Role,
-        as: 'role',
-        attributes: ['Role']
-      }
-    ]
-  });
-}
+    async getOneLogin(where) {
+      return await this.User.findOne({
+        where: { ...where, IsDeleted: false},
+        attributes: ['id', 'Username', 'Email', 'Salt', 'EncryptedPassword'],
+        include: [
+          {
+            model: this.db.Role,
+            as: 'role',
+           attributes: ['Role']
+          }
+        ]
+      });
+    }
 
 
 // This is the original version of getOneLogin, commented out for reference
@@ -111,17 +112,18 @@ async getOneLogin(where) {
 // }
 
     async getOneById(id) {
-  return this.User.findOne({
-    where: { id },
-    include: {
-      model: this.db.Membership,
-      as: 'membership'
+      return this.User.findOne({
+        where: { id, IsDeleted: false },
+        include: {
+          model: this.db.Membership,
+          as: 'membership'
+        }
+      });
     }
-  });
-}
 
     async getAll() {
 	    return this.User.findAll({
+      where: { IsDeleted: false },
 		  attributes: {
         exclude: ['EncryptedPassword', 'Salt', 'RoleId', 'MembershipId']
       },
@@ -159,25 +161,59 @@ async getOneLogin(where) {
     }
 
 
-    async delete(email) {
-        const user = await this.User.findOne({ where: { Email: email } });
-        if (!user) return null;
+    async softDelete(email) {
+      const user = await this.User.findOne({ where: { Email: email } });
+      if (!user) return null;
 
-        return user.destroy();
+      user.Email = `deleted_${user.id}@example.com`;
+      user.FirstName = 'Deleted';
+      user.LastName = 'User';
+      user.Username = `deleted_user_${user.id}`;
+      user.Phone = '000-000-0000';
+      user.Address = 'Deleted Address';
+      user.IsDeleted = true;
+      await user.save();
+
+      return user;
     }
 
-    async getTotalItems(id) {
-        const [result] = await this.client.query(`
-            SELECT SUM(oi.Quantity) AS totalItems
-            FROM Orders o
-            JOIN OrderItems oi ON o.id = oi.OrderId
-            WHERE o.UserId = :userId`,
-            {
-                replacements: { userId: id },
-                type: this.client.QueryTypes.SELECT
-            });
+    async getDeletedUsers() {
+      return this.User.findAll({
+       where: { IsDeleted: true },
+        attributes: {
+          exclude: ['EncryptedPassword', 'Salt', 'RoleId', 'MembershipId']
+       },
+        include: [
+         {
+            model: this.db.Role,
+             as: 'role',
+           attributes: ['Role']
+         },
+         {
+           model: this.db.Membership,
+            as: 'membership',
+         attributes: ['Name', 'Discount']
+        }
+       ]
+     });
+    }
 
-        return result.totalItems || 0;
+    async getTotalItems(userId) {
+      const orders = await this.db.Order.findAll({
+       where: { UserId: userId },
+       include: [{
+          model: this.db.OrderItem,
+          as: 'orderItems',
+          attributes: ['Quantity']
+       }]
+     });
+
+      const totalItems = orders.reduce((sum, order) => {
+        const itemTotal = order.orderItems.reduce((sub, item) => sub + item.Quantity, 0);
+        return sum + itemTotal;
+      }, 0);
+
+      return totalItems;
     }
 
     async getMembershipStatus(id) {

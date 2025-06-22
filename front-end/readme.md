@@ -1,24 +1,55 @@
+# E-Commerce API - Frontend
 
-![Noroff](http://images.restapi.co.za/pvt/Noroff-64.png)
-# Noroff
-## Back-end Development Year 1
-### EP - Course Assignment Front-end
+This is the admin frontend interface for the E-Commerce Exam Project, built using Express.js and EJS for server-side rendering. It provides pages for managing users, products, orders, carts, and more, with only admin access.
 
-Startup code for Noroff back-end development 1 - EP course (e-commerce).
+## Application Installation and Usage Instructions
 
-Instruction for the course assignment is in the LMS (Moodle) system of Noroff.
-[https://lms.noroff.no](https://lms.noroff.no)
+1. **Install dependencies**
 
-![IMPORTANT](http://images.restapi.co.za/pvt/important_icon.png)
+```bash
+npm install
+```
 
-You will not be able to make any submission after the deadline of the course assignment. Make sure to make all your commit **BEFORE** the deadline
+2. **Set up Environment Variables:**
+    Create a .env file in the root directory and add what's in the *Environment Variables* section.
 
-Only your main branch will be graded.
+3. **Run the Application (Generates Swagger + starts server):**
+```bash
+npm start
+```
 
-![HELP](http://images.restapi.co.za/pvt/help_small.png)
+4. **Access the Admin Front-end:**
+Open your browser and navigate to http://localhost:3001
 
-If you are unsure of any instructions for the course assignment, contact out to your teacher on **Microsoft Teams**.
+## Environment Variables
 
-**REMEMBER** Your Moodle LMS submission must have your repository link **AND** your Github username in the text file.
+```bash
+PORT =
+HOST =
+TOKEN_SECRET =
+```
 
----
+## Features
+
+- Product Management 
+    Add, edit, delete and restore products
+
+- Brand and Category Management 
+    Add, delete and restore brands and categories
+
+- User and Membership Management
+    View user accounts and their membership details
+
+- Order Management
+    View orders and update statuses
+
+## Built With
+
+- Express.js
+- EJS
+- Bootstrap
+- Axios
+
+## NodeJS Version Used
+
+This project was developed and tested with Node.js v22.x

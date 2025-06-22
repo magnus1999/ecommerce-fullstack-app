@@ -19,6 +19,29 @@ const brandService = new BrandService(db);
 
 router.post('/', async (req, res, next) => {
 
+/*  #swagger.tags = ['Database']
+    #swagger.description = 'Initializes the database with roles, memberships, statuses, admin user, and product data from external API'
+    #swagger.responses[200] = {
+      description: 'Database initialized successfully',
+      schema: {
+        message: 'Products initialized successfully'
+      }
+    }
+    #swagger.responses[400] = {
+      description: 'Database already initialized',
+      schema: {
+        status: 'fail',
+        message: 'Database already initialized.'
+      }
+    }
+    #swagger.responses[500] = {
+      description: 'Server/database error',
+      schema: {
+        error: 'Database initialization failed'
+      }
+    }
+*/
+
     try {
     const existingAdmin = await userService.getOneByEmail('admin@noroff.no');
     if (existingAdmin) {
@@ -55,7 +78,7 @@ router.post('/', async (req, res, next) => {
         salt,
         'Online',
         '911',
-        1, // RoleId
+        1, 
       );
 
 

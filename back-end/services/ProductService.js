@@ -1,3 +1,5 @@
+const { where } = require("sequelize");
+
 class ProductService {
     constructor(db) {
         this.client = db.sequelize;
@@ -32,20 +34,43 @@ class ProductService {
                 {
                     model: this.client.models.Category,
                     as: 'category',
-                    attributes: ['Name']
+                    attributes: ['Name'],
+                    where: { IsDeleted: false }
                 },
                 {
                     model: this.client.models.Brand,
                     as: 'brand',
-                    attributes: ['Name']
+                    attributes: ['Name'],
+                    where: { IsDeleted: false }
                 }
             ]
         });
     }
 
     async getAllAdmin() {
-        return await this.Product.findAll();
-        
+        const products = await this.Product.findAll({
+
+        include: [
+            {
+                model: this.client.models.Category,
+                as: 'category'
+            },
+            {
+                model: this.client.models.Brand,
+                as: 'brand'
+            }
+        ]
+        });
+
+        return products.map(product => {
+            if (product.category?.IsDeleted) {
+                product.category.Name += '(Deleted)';
+            }
+            if (product.brand?.IsDeleted) {
+                product.brand.Name += '(Deleted)';
+            }
+            return product;
+        });
     }
 
     async getOne(id) {
@@ -62,12 +87,14 @@ class ProductService {
                 {
                     model: this.client.models.Category,
                     as: 'category',
-                    attributes: ['Name']
+                    attributes: ['Name'],
+                    where: { IsDeleted: false }
                 },
                 {
                     model: this.client.models.Brand,
                     as: 'brand',
-                    attributes: ['Name']
+                    attributes: ['Name'],
+                    where: { IsDeleted: false }
                 }
             ]
     });
@@ -75,23 +102,30 @@ class ProductService {
 
     async getOneAdmin(id) {
         if (!id) throw new Error("Product ID is required");
-        return await this.Product.findOne({
+        const product = await this.Product.findOne({
             where: { 
                 id: id
             },
             include: [
                 {
                     model: this.client.models.Category,
-                    as: 'category',
-                    attributes: ['Name']
+                    as: 'category'
                 },
                 {
                     model: this.client.models.Brand,
-                    as: 'brand',
-                    attributes: ['Name']
+                    as: 'brand'
                 }
             ]
         });
+
+        if (!product.category?.IsDeleted) {
+            product.category.Name += '(Deleted)';
+        }
+        if (!product.brand?.IsDeleted) {
+            product.brand.Name += '(Deleted)';
+        }
+
+        return product;
     }
 
     async getOneByName(name) {

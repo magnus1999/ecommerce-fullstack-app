@@ -8,7 +8,16 @@ class OrderService {
 
     async getOne(id) {
         return await this.Order.findOne({ 
-            where: { id }, 
+          where: { id }, 
+          attributes: [
+            'id',
+            'FirstName',
+            'LastName',
+            'Email',
+            'Address',
+            'TotalPrice',
+            'OrderNumber',
+          ],
         include: [
             { model: this.db.OrderItem,
                 as: 'orderItems',
@@ -23,36 +32,52 @@ class OrderService {
 
 
    async getOrdersUser(userId) {
-  return await this.Order.findAll({
-    where: { UserId: userId },
-    include: [
-      { model: this.db.OrderItem, 
-        as: 'orderItems',
-        },
-      { model: this.db.Status, 
-        as: 'status' 
+    return await this.Order.findAll({
+     where: { UserId: userId },
+       attributes: [
+        'id',
+        'FirstName',
+        'LastName',
+        'Email',
+        'Address',
+        'TotalPrice',
+        'OrderNumber',
+     ],
+     include: [
+        { model: this.db.OrderItem, 
+          as: 'orderItems',
+         },
+        { model: this.db.Status, 
+          as: 'status' 
+       }
+      ],
+      order: [['createdAt', 'DESC']]
+      });
     }
-    ],
-    order: [['createdAt', 'DESC']]
-  });
-}
 
-async getAllOrdersAdmin() {
-  return await this.Order.findAll({
-    include: [
-      { model: this.db.User, 
-        as: 'user', 
-        attributes: ['id', 'FirstName', 'LastName', 'Email'] 
-    },
-      { model: this.db.OrderItem, 
-        as: 'orderItems'
-    },
-      { model: this.db.Status, 
-        as: 'status' }
-    ],
-    order: [['createdAt', 'DESC']]
-  });
-}
+    async getAllOrdersAdmin() {
+      return await this.Order.findAll({
+        attributes: [
+          'id',
+          'FirstName',
+          'LastName',
+          'Email',
+          'Address',
+          'TotalPrice',
+          'OrderNumber',
+          'CreatedAt',
+          'UpdatedAt'
+        ],
+        include: [
+          { model: this.db.OrderItem, 
+            as: 'orderItems'
+        },
+          { model: this.db.Status, 
+            as: 'status' }
+        ],
+        order: [['createdAt', 'DESC']]
+      });
+    }
 
     async updateStatus(orderId, statusId) {
         const order = await this.Order.findOne({ where: { 
@@ -77,6 +102,7 @@ async getAllOrdersAdmin() {
         const total = subtotal - discountAmount;
         return { discountAmount, total };
     }
+
 
    async checkoutCart(userId) {
     const UserService = require('./UserService');
@@ -119,13 +145,17 @@ async getAllOrdersAdmin() {
     }
 
     const discount = user.membership?.Discount || 0;
-    const { discountAmount, total } = await this.calculateDiscount(subtotal, discount);
+    const { total } = await this.calculateDiscount(subtotal, discount);
 
 const transaction = await this.db.sequelize.transaction();
 
 try {
   const order = await this.db.Order.create({
     UserId: userId,
+    FirstName: user.FirstName,
+    LastName: user.LastName,
+    Email: user.Email,
+    Address: user.Address,
     TotalPrice: total,
     OrderNumber: Math.random().toString(36).substring(2, 10),
     StatusId: 1

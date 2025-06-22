@@ -39,6 +39,15 @@ class CategoryService {
             IsDeleted: true
         });
     }
+
+    async restore(id) {
+        const category = await this.Category.findOne({ where: { id, IsDeleted: true } });
+        if (!category) return null;
+
+        return category.update({
+            IsDeleted: false
+        });
+    }
 }
 
 module.exports = CategoryService;

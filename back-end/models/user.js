@@ -43,6 +43,10 @@ module.exports = (sequelize, Sequelize) => {
     MembershipId: { 
         type: Sequelize.DataTypes.INTEGER, 
         allowNull: false
+    },
+    IsDeleted: { 
+        type: Sequelize.DataTypes.BOOLEAN, 
+        defaultValue: false 
     }
     },{
         timestamps: false

@@ -32,6 +32,33 @@ function validateUserRegistration(body) {
 }
 
 router.post('/register', async (req, res, next) => {
+
+/* 
+#swagger.tags = ['Auth']
+#swagger.description = 'Register a new user.'
+#swagger.parameters['body'] = {
+    in: 'body',
+    required: true,
+    schema: {
+      firstname: 'John',
+      lastname: 'Doe',
+      username: 'johndoe',
+      email: 'john@example.com',
+      password: 'P@ssword123',
+      address: '123 Main St',
+      phone: '12345678'
+    }
+}
+#swagger.responses[200] = { 
+  description: 'User registered successfully', 
+  schema: { status: "success", data: { result: "Account created successfully" } } 
+}
+#swagger.responses[400] = { 
+  description: 'Validation failed', 
+  schema: { status: "fail", data: { message: "Missing field" } }
+}
+*/
+
   const error = validateUserRegistration(req.body);
   if (error) return res.status(400).jsend.fail({ message: error });
 
@@ -59,6 +86,40 @@ router.post('/register', async (req, res, next) => {
 });
 
 router.post('/login', jsonParser, async (req, res, next) => {
+
+/* #swagger.tags = ['Auth']
+  #swagger.description = 'Login using username or email.'
+  #swagger.parameters['body'] = {
+    in: 'body',
+    required: true,
+    schema: {
+      identifier: 'john@example.com',
+      password: 'P@ssword123'
+    }
+  }
+  #swagger.responses[200] = {
+    description: 'Login successful',
+    schema: {
+      status: 'success',
+      data: {
+        result: 'You are logged in',
+        id: 1,
+        username: 'johndoe',
+        email: 'john@example.com',
+        role: 'User',
+        token: 'jwt.token.string'
+      }
+    }
+  }
+  #swagger.responses[400] = {
+    description: 'Missing credentials',
+    schema: {
+      status: 'fail',
+      data: { message: 'Email or username and password are required.' }
+    }
+  }
+  */
+
   const { identifier, password } = req.body;
 
   if (!password || !identifier) {
@@ -81,14 +142,13 @@ router.post('/login', jsonParser, async (req, res, next) => {
     if (!crypto.timingSafeEqual(user.EncryptedPassword, hashedPassword)) {
       return res.jsend.fail({ result: "Incorrect credentials" });
     }
-
    const token = jwt.sign(
   { id: user.id, email: user.Email, role: user.role?.Role || 'User' },
   process.env.TOKEN_SECRET,
   { expiresIn: "1h" }
 );
 
-    res.jsend.success({ result: "You are logged in", "id": user.id, username: user.Username, email: user.Email, token });
+    res.jsend.success({ result: "You are logged in", "id": user.id, username: user.Username, email: user.Email, role: user.role?.Role, token });
   });
 });
 
